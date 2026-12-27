@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block guest_content %}
+<div class="auth-page">
+    <div class="auth-panel">
+        <div class="auth-brand">
+            <i class="bi bi-shield-fill-check"></i> Metroniq
+        </div>
+        <h2>Welcome back</h2>
+        <p class="auth-sub">Sign in to manage your metro cards securely.</p>
+
+        <form method="POST" class="auth-form">
+            {% include "partials/csrf_field.html" %}
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <div class="input-icon"><i class="bi bi-envelope"></i><input type="email" name="email" value="{{ email or '' }}" placeholder="you@example.com" required></div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="input-icon"><i class="bi bi-lock"></i><input type="password" name="password" placeholder="••••••••" required></div>
+            </div>
+            <button type="submit" class="btn-auth"><i class="bi bi-box-arrow-in-right"></i> Sign In</button>
+        </form>
+
+        <p class="auth-footer">Don't have an account? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+        <p class="auth-demo">Demo admin: admin@metrosecure.in / admin123</p>
+    </div>
+</div>
+{% endblock %}

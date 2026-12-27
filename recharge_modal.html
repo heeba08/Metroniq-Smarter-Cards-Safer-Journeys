@@ -1,0 +1,56 @@
+{% macro render_recharge_modal(card, modal_id, amount_id, idempotency_key) %}
+<div class="modal fade" id="{{ modal_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Recharge Card <span class="badge badge-warning">DEMO</span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.recharge_card', card_id=card.id) }}" data-recharge-form>
+                {% include "partials/csrf_field.html" %}
+                <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+                <div class="modal-body">
+                    <p class="modal-note">Card ending {{ card.card_number[-4:] }} • Current balance: ₹{{ "%.2f"|format(card.balance) }}</p>
+                    <label class="form-label" for="{{ amount_id }}">Amount (₹)</label>
+                    <div class="input-icon"><i class="bi bi-currency-rupee"></i><input id="{{ amount_id }}" type="number" name="amount" min="1" max="10000" step="0.01" placeholder="Enter amount" required></div>
+                    <div class="quick-amounts">
+                        <button type="button" data-recharge-amount="100">₹100</button>
+                        <button type="button" data-recharge-amount="200">₹200</button>
+                        <button type="button" data-recharge-amount="500">₹500</button>
+                        <button type="button" data-recharge-amount="1000">₹1,000</button>
+                    </div>
+
+                    <div class="upi-method-section">
+                        <h6>Choose a UPI app</h6>
+                        <div class="upi-method-grid">
+                            <label class="upi-method-card">
+                                <input type="radio" name="selected_upi_app" value="google_pay" required>
+                                <span><i class="bi bi-google"></i> Google Pay</span>
+                            </label>
+                            <label class="upi-method-card">
+                                <input type="radio" name="selected_upi_app" value="phonepe">
+                                <span><i class="bi bi-phone"></i> PhonePe</span>
+                            </label>
+                            <label class="upi-method-card">
+                                <input type="radio" name="selected_upi_app" value="paytm">
+                                <span><i class="bi bi-wallet2"></i> Paytm</span>
+                            </label>
+                            <label class="upi-method-card">
+                                <input type="radio" name="selected_upi_app" value="other_upi">
+                                <span><i class="bi bi-qr-code"></i> Other UPI apps</span>
+                            </label>
+                        </div>
+                        <p class="modal-note mt-2"><i class="bi bi-info-circle"></i> DEMO PAYMENT / SIMULATION only. No bank or UPI app is contacted.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-sm" data-recharge-submit>
+                        <i class="bi bi-shield-lock"></i> Pay (Demo)
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endmacro %}

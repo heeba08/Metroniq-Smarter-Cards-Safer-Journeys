@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Digital Metro Ticket{% endblock %}
+
+{% block body %}
+<main class="digital-ticket-page">
+    <div class="digital-ticket-shell">
+        <div class="digital-ticket-actions">
+            <a href="{{ url_for('main.tickets') }}" class="ticket-action-back">
+                <i class="bi bi-arrow-left"></i> Back to Ticket History
+            </a>
+            <a href="{{ url_for('main.download_ticket', ticket_code=ticket.ticket_code) }}"
+               class="ticket-action-download">
+                <i class="bi bi-download"></i> Download Ticket
+            </a>
+        </div>
+
+        <article class="digital-metro-ticket">
+            <header class="digital-ticket-header">
+                <div class="digital-ticket-brand">
+                    <span class="digital-ticket-logo"><i class="bi bi-train-front-fill"></i></span>
+                    <span>
+                        <strong>Metroniq</strong>
+                        <small>SMART METRO TICKETING</small>
+                    </span>
+                </div>
+                <span class="digital-ticket-type"><i class="bi bi-ticket-perforated-fill"></i> DIGITAL TICKET</span>
+            </header>
+
+            <section class="digital-ticket-content">
+                <div class="digital-ticket-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>Your ticket has been booked successfully!</span>
+                </div>
+
+                <div class="digital-ticket-route">
+                    <div class="digital-ticket-station">
+                        <span class="digital-ticket-label">FROM</span>
+                        <strong>{{ ticket.source_station }}</strong>
+                    </div>
+                    <div class="digital-ticket-route-line" aria-hidden="true">
+                        <span></span><i class="bi bi-train-front-fill"></i><span></span>
+                    </div>
+                    <div class="digital-ticket-station digital-ticket-destination">
+                        <span class="digital-ticket-label">TO</span>
+                        <strong>{{ ticket.destination_station }}</strong>
+                    </div>
+                </div>
+
+                <div class="digital-ticket-qr-wrap">
+                    <img src="{{ qr_data }}" alt="Large QR code for ticket {{ display_id }}" class="digital-ticket-qr">
+                    <span>SCAN AT THE METRO GATE</span>
+                </div>
+
+                <div class="digital-ticket-status-row">
+                    <div>
+                        <span class="digital-ticket-label">TICKET STATUS</span>
+                        <span class="digital-ticket-status status-{{ ticket.status|lower }}">{{ ticket.status }}</span>
+                    </div>
+                    <div class="digital-ticket-fare">
+                        <span class="digital-ticket-label">JOURNEY FARE</span>
+                        <strong>₹{{ "%.2f"|format(ticket.fare) }}</strong>
+                    </div>
+                </div>
+
+                <div class="digital-ticket-details">
+                    <div>
+                        <span class="digital-ticket-label">TICKET ID / BOOKING ID</span>
+                        <strong>{{ display_id }}</strong>
+                    </div>
+                    <div>
+                        <span class="digital-ticket-label">PASSENGER</span>
+                        <strong>{{ user.name }}</strong>
+                    </div>
+                    <div>
+                        <span class="digital-ticket-label">BOOKED ON</span>
+                        <strong>{{ ticket.created_at.strftime('%b %d, %Y · %I:%M %p') }}</strong>
+                    </div>
+                    <div>
+                        <span class="digital-ticket-label">VALID UNTIL</span>
+                        <strong>{{ ticket.expires_at.strftime('%b %d, %Y · %I:%M %p') }}</strong>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="digital-ticket-footer">
+                <span><i class="bi bi-shield-check"></i> Keep this ticket ready for inspection</span>
+                <span>METRONIQ · SMARTER JOURNEYS</span>
+            </footer>
+        </article>
+    </div>
+</main>
+{% endblock %}

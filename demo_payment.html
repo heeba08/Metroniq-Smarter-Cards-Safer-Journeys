@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Demo Payment{% endblock %}
+{% block page_title %}Demo Payment{% endblock %}
+
+{% block content %}
+<div class="demo-payment-page">
+    <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="back-link">
+        <i class="bi bi-arrow-left"></i> Back to Card
+    </a>
+
+    <section class="demo-payment-card card-panel mt-3" data-payment-state="{{ payment.status }}">
+        <div class="demo-payment-banner">
+            <i class="bi bi-info-circle"></i>
+            <div><strong>DEMO PAYMENT / SIMULATION</strong><span>No real money or bank transaction is involved.</span></div>
+        </div>
+
+        <div class="demo-payment-summary">
+            <div>
+                <span>Payment method</span>
+                <strong>{{ payment.selected_upi_app_label }}</strong>
+            </div>
+            <div>
+                <span>Recharge amount</span>
+                <strong>₹{{ "%.2f"|format(payment.amount) }}</strong>
+            </div>
+            <div>
+                <span>Metro card</span>
+                <strong>Ending {{ card.card_number[-4:] }}</strong>
+            </div>
+        </div>
+
+        {% if payment.status == "pending" %}
+        <div class="demo-payment-auth">
+            <div class="demo-payment-icon"><i class="bi bi-shield-lock"></i></div>
+            <h1>Enter demo UPI PIN</h1>
+            <p>This simulated screen stays inside Metroniq. Never enter your real UPI PIN.</p>
+            <p class="demo-pin-hint">For this demonstration, use <strong>123456</strong>.</p>
+
+            <form method="POST" action="{{ url_for('main.authenticate_demo_payment', payment_id=payment.id) }}" data-demo-pin-form>
+                {% include "partials/csrf_field.html" %}
+                <label class="visually-hidden" for="demoPinInput">Six-digit demo PIN</label>
+                <input id="demoPinInput" name="demo_pin" type="password" class="demo-pin-input"
+                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"
+                       aria-label="Six-digit demo UPI PIN" required>
+                <div class="demo-pin-dots" aria-hidden="true">
+                    {% for digit in range(6) %}<span data-pin-dot></span>{% endfor %}
+                </div>
+                <div class="demo-keypad" aria-label="Numeric keypad">
+                    {% for digit in range(1, 10) %}
+                    <button type="button" data-demo-key="{{ digit }}">{{ digit }}</button>
+                    {% endfor %}
+                    <span></span>
+                    <button type="button" data-demo-key="0">0</button>
+                    <button type="button" data-demo-delete aria-label="Delete last digit"><i class="bi bi-backspace"></i></button>
+                </div>
+                <button type="submit" class="btn-primary-sm w-100 mt-3" data-demo-pay-submit>
+                    <i class="bi bi-lock"></i> Confirm Payment
+                </button>
+            </form>
+
+            <form method="POST" action="{{ url_for('main.cancel_demo_payment', payment_id=payment.id) }}" class="mt-2">
+                {% include "partials/csrf_field.html" %}
+                <button type="submit" class="btn-ghost-sm w-100">Cancel payment</button>
+            </form>
+        </div>
+        {% elif payment.status == "paid" %}
+        <div class="demo-payment-processing" data-payment-processing role="status">
+            <div class="demo-payment-spinner"></div>
+            <h1>Payment Processing</h1>
+            <p>Completing your simulated metro card recharge…</p>
+        </div>
+        <div class="demo-payment-result d-none" data-payment-success>
+            <div class="demo-payment-icon demo-payment-icon-success"><i class="bi bi-check-lg"></i></div>
+            <h1>Payment Successful</h1>
+            <p>Your demo payment was simulated successfully. No real money was moved.</p>
+            <div class="demo-receipt">
+                <div><span>Transaction ID</span><strong>{{ payment.transaction_id }}</strong></div>
+                <div><span>Payment method</span><strong>{{ payment.selected_upi_app_label }}</strong></div>
+                <div><span>Amount added</span><strong>₹{{ "%.2f"|format(payment.amount) }}</strong></div>
+                <div><span>Card ending</span><strong>{{ card.card_number[-4:] }}</strong></div>
+                <div><span>Payment type</span><strong>DEMO / SIMULATION</strong></div>
+            </div>
+            <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-primary-sm w-100 mt-3">Back to card</a>
+        </div>
+        <noscript>
+            <div class="demo-payment-result mt-3">
+                <h1>Payment Successful</h1>
+                <p>DEMO PAYMENT / SIMULATION — no real money was moved.</p>
+                <p>Transaction ID: <strong>{{ payment.transaction_id }}</strong></p>
+                <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-primary-sm">Back to card</a>
+            </div>
+        </noscript>
+        {% elif payment.status == "failed" %}
+        <div class="demo-payment-result">
+            <div class="demo-payment-icon demo-payment-icon-failed"><i class="bi bi-x-lg"></i></div>
+            <h1>Payment Failed</h1>
+            <p>The demo PIN did not match. Your metro card balance has not changed.</p>
+            <p class="text-muted-sm">DEMO PAYMENT / SIMULATION · No money was moved.</p>
+            <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-primary-sm w-100 mt-3">Back to card</a>
+        </div>
+        {% else %}
+        <div class="demo-payment-result">
+            <div class="demo-payment-icon"><i class="bi bi-slash-circle"></i></div>
+            <h1>Payment Cancelled</h1>
+            <p>Your metro card balance has not changed.</p>
+            <p class="text-muted-sm">DEMO PAYMENT / SIMULATION · No money was moved.</p>
+            <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-primary-sm w-100 mt-3">Back to card</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

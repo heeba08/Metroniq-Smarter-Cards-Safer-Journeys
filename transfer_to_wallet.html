@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Transfer to Wallet{% endblock %}
+{% block page_title %}Transfer Balance to Wallet{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-panel">
+            <div class="transfer-flow">
+                <div class="transfer-card-mini card-visual card-{{ card.color }}">
+                    <div class="card-vis-label">{{ 'BLOCKED' if card.is_blocked else 'ACTIVE' }} METRO CARD</div>
+                    <div class="card-vis-number-sm">{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }}</div>
+                    <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(card.balance) }}</span></div>
+                </div>
+
+                <div class="transfer-arrow"><i class="bi bi-arrow-right-circle-fill"></i></div>
+
+                <div class="transfer-card-mini card-visual card-green">
+                    <div class="card-vis-label">DIGITAL WALLET</div>
+                    <div class="card-vis-number-sm">SECURE ••••</div>
+                    <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(wallet.balance) }}</span></div>
+                </div>
+            </div>
+
+            <h3 class="text-center mt-4">Transfer Remaining Balance</h3>
+            <p class="text-center text-muted-secondary">Recover remaining funds from this {{ 'blocked' if card.is_blocked else 'active' }} card into your digital wallet. Transfers require your security PIN. A blocked card remains blocked and cannot be used for travel.</p>
+
+            {% if card.balance > 0 %}
+            <form method="POST" action="{{ url_for('main.transfer_to_wallet', card_id=card.id) }}">
+                {% include "partials/csrf_field.html" %}
+                <input type="hidden" name="request_token" value="{{ request_token }}">
+                <div class="alert alert-info mt-3" role="status">Available balance to transfer: ₹{{ "%.2f"|format(card.balance) }}. You may transfer all or part of it.</div>
+                <div class="form-group mt-4">
+                    <label class="form-label" for="transferAmount">Amount to transfer (₹)</label>
+                    <div class="input-icon"><i class="bi bi-currency-rupee"></i><input id="transferAmount" type="number" name="amount" min="0.01" max="{{ '%.2f'|format(card.balance) }}" step="0.01" placeholder="Available: ₹{{ '%.2f'|format(card.balance) }}" required></div>
+                </div>
+                <div class="form-group mt-3">
+                    <label class="form-label" for="transferPin">Security PIN</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input id="transferPin" type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" placeholder="Enter your 4-digit PIN" required></div>
+                </div>
+                <button type="submit" class="btn-primary-sm w-100 mt-3" data-transfer-submit><i class="bi bi-wallet2"></i> Transfer to Wallet</button>
+            </form>
+            {% else %}
+                <div class="alert alert-info text-center mt-3">
+                    {% if balance_already_transferred %}The remaining balance from this card has already been transferred to your wallet. No duplicate transfer is possible.
+                    {% elif has_previous_transfer %}No balance remains on this card. Previous wallet transfer(s) are recorded in your history.
+                    {% else %}No balance remains on this card to transfer.{% endif %}
+                </div>
+            <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-primary-sm w-100 text-center">Back to Card</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

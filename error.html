@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block guest_content %}
+<div class="auth-page">
+    <div class="auth-panel text-center">
+        <div class="auth-brand justify-content-center"><i class="bi bi-shield-exclamation"></i> Metroniq</div>
+        <p class="section-tag">Error {{ code }}</p>
+        <h1>{{ title }}</h1>
+        <p class="auth-sub mt-3">{{ message }}</p>
+        <a href="{{ url_for('main.index') }}" class="btn-primary-sm"><i class="bi bi-house"></i> Return home</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="empty-state card-panel">
+    <i class="bi bi-shield-exclamation"></i>
+    <p class="section-tag">Error {{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('main.dashboard') }}" class="btn-primary-sm"><i class="bi bi-grid-1x2"></i> Return to dashboard</a>
+</div>
+{% endblock %}

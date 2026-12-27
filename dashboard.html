@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h1>Hello, {{ user.name.split()[0] }} 👋</h1>
+        <p>Here's your Metroniq overview for today.</p>
+        <div class="welcome-actions">
+            <a href="{{ url_for('main.cards') }}"><i class="bi bi-credit-card"></i> Manage cards</a>
+            <a href="{{ url_for('main.journey') }}"><i class="bi bi-train-front"></i> Start a journey</a>
+            <a href="{{ url_for('main.profile') }}"><i class="bi bi-shield-lock"></i> Security settings</a>
+        </div>
+    </div>
+    <div class="welcome-banner-icon"><i class="bi bi-shield-fill-check"></i></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-blue">
+            <div class="stat-icon"><i class="bi bi-wallet2"></i></div>
+            <div class="stat-info"><span>Total Balance</span><strong>₹{{ "%.2f"|format(total_balance) }}</strong></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-green">
+            <div class="stat-icon"><i class="bi bi-credit-card-2-front"></i></div>
+            <div class="stat-info"><span>Active Cards</span><strong>{{ active_cards }}</strong></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-red">
+            <div class="stat-icon"><i class="bi bi-slash-circle"></i></div>
+            <div class="stat-info"><span>Blocked Cards</span><strong>{{ blocked_cards }}</strong></div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-amber">
+            <div class="stat-icon"><i class="bi bi-bank"></i></div>
+            <div class="stat-info"><span>Wallet Balance</span><strong>₹{{ "%.2f"|format(wallet.balance) }}</strong></div>
+        </div>
+    </div>
+</div>
+
+{% if lost_cards %}
+<div class="alert alert-warning dashboard-alert"><i class="bi bi-exclamation-triangle"></i> You have {{ lost_cards }} card{{ '' if lost_cards == 1 else 's' }} reported lost. Complete PIN verification and blocking to protect {{ 'its' if lost_cards == 1 else 'their' }} balance.</div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h3><i class="bi bi-credit-card-2-front"></i> Your Metro Cards</h3>
+                <a href="{{ url_for('main.cards') }}" class="btn-link-sm">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+            {% if cards %}
+            <div class="row g-3">
+                {% for card in cards %}
+                <div class="col-md-6">
+                    <div class="mini-card card-visual card-{{ card.color }}">
+                        <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                        <div class="card-vis-label">METRO CARD</div>
+                        <div class="card-vis-number">{{ card.card_number[:3] }} •••• {{ card.card_number[-4:] }}</div>
+                        <div class="card-vis-footer">
+                            <span>{{ card.holder_name[:18]|upper }}</span>
+                            <span>₹{{ "%.2f"|format(card.balance) }}</span>
+                        </div>
+                        {% if card.is_blocked %}
+                        <div class="card-vis-status status-blocked">BLOCKED</div>
+                        {% elif card.is_lost %}
+                        <div class="card-vis-status status-lost">LOST</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-credit-card-2-front"></i>
+                <h4>No cards yet</h4>
+                <p>Add your first metro card to get started.</p>
+                <a href="{{ url_for('main.cards') }}" class="btn-primary-sm"><i class="bi bi-plus-circle"></i> Add Metro Card</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-panel mt-4">
+            <div class="card-panel-header">
+                <h3><i class="bi bi-receipt"></i> Recent Transactions</h3>
+                <a href="{{ url_for('main.transactions') }}" class="btn-link-sm">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+            {% if txns %}
+            <div class="txn-list">
+                {% for t in txns %}
+                <div class="txn-item">
+                    <div class="txn-icon {{ 'txn-credit' if t.is_credit else 'txn-debit' }}">
+                        {% if t.type == 'recharge' %}<i class="bi bi-plus-circle"></i>
+                        {% elif t.type == 'journey' %}<i class="bi bi-train-front"></i>
+                        {% elif t.type == 'transfer_to_wallet' %}<i class="bi bi-wallet2"></i>
+                        {% elif t.type == 'transfer_to_card' %}<i class="bi bi-credit-card"></i>
+                        {% elif t.type == 'card_issued' %}<i class="bi bi-credit-card-2-front"></i>
+                        {% else %}<i class="bi bi-arrow-left-right"></i>{% endif %}
+                    </div>
+                    <div class="txn-details">
+                        <div class="txn-desc">{{ t.description }}</div>
+                        <div class="txn-time">{{ t.created_at.strftime('%b %d, %Y • %I:%M %p') }}</div>
+                    </div>
+                    <div class="txn-amount {{ 'text-credit' if t.is_credit else 'text-debit' }}">
+                        {{ '+' if t.is_credit else '-' }}{{ t.formatted_amount }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-receipt"></i><p>No transactions yet.</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-wallet2"></i> Digital Wallet</h3></div>
+            <div class="wallet-mini card-visual card-green">
+                <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                <div class="card-vis-label">DIGITAL WALLET</div>
+                <div class="card-vis-number">SECURE ••••</div>
+                <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(wallet.balance) }}</span></div>
+            </div>
+        </div>
+
+        <div class="card-panel mt-4">
+            <div class="card-panel-header">
+                <h3><i class="bi bi-bell"></i> Notifications</h3>
+                <a href="{{ url_for('main.notifications') }}" class="btn-link-sm">All</a>
+            </div>
+            {% if notifs %}
+            <div class="notif-list">
+                {% for n in notifs %}
+                <div class="notif-item notif-{{ n.type }}">
+                    <div class="notif-dot"></div>
+                    <div>
+                        <div class="notif-title">{{ n.title }}</div>
+                        <div class="notif-msg">{{ n.message }}</div>
+                        <div class="notif-time">{{ n.created_at.strftime('%b %d, %I:%M %p') }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-bell-slash"></i><p>No notifications.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

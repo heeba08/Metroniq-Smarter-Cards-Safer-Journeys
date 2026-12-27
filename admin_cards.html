@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin — Cards{% endblock %}
+{% block page_title %}All Metro Cards{% endblock %}
+
+{% block content %}
+<div class="page-header-row"><div><h1 class="page-h1">All Cards</h1><p class="page-sub">Every metro card in the system.</p></div></div>
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead><tr><th>Card Number</th><th>Owner</th><th>Holder</th><th>Balance</th><th>Status</th><th>Issued</th></tr></thead>
+            <tbody>
+                {% for c in cards %}
+                <tr>
+                    <td>{{ c.card_number }}</td>
+                    <td>{{ c.owner.name }}</td>
+                    <td>{{ c.holder_name }}</td>
+                    <td>₹{{ "%.2f"|format(c.balance) }}</td>
+                    <td>
+                        {% if c.is_active %}<span class="badge badge-success">Active</span>
+                        {% elif c.is_lost %}<span class="badge badge-warning">Lost</span>
+                        {% elif c.is_blocked %}<span class="badge badge-danger">Blocked</span>{% endif %}
+                    </td>
+                    <td class="text-muted-sm">{{ c.created_at.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p>System-wide overview of Metroniq.</p>
+    </div>
+    <div class="welcome-banner-icon"><i class="bi bi-shield-fill-check"></i></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-blue"><div class="stat-icon"><i class="bi bi-people"></i></div><div class="stat-info"><span>Total Users</span><strong>{{ total_users }}</strong></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-green"><div class="stat-icon"><i class="bi bi-credit-card-2-front"></i></div><div class="stat-info"><span>Total Cards</span><strong>{{ total_cards }}</strong></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-red"><div class="stat-icon"><i class="bi bi-slash-circle"></i></div><div class="stat-info"><span>Blocked Cards</span><strong>{{ blocked_cards }}</strong></div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card stat-amber"><div class="stat-icon"><i class="bi bi-exclamation-triangle"></i></div><div class="stat-info"><span>Lost Cards</span><strong>{{ lost_cards }}</strong></div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-bar-chart"></i> Transactions (Last 7 Days)</h3></div>
+            <canvas id="txnChart" height="120"></canvas>
+        </div>
+        <div class="card-panel mt-4">
+            <div class="card-panel-header"><h3><i class="bi bi-pie-chart"></i> Transaction Types</h3></div>
+            <canvas id="typeChart" height="160"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-shield-exclamation"></i> Recent Security Events</h3></div>
+            {% if events %}
+            <div class="security-mini-list">
+                {% for e in events[:10] %}
+                <div class="security-mini-item">
+                    <span class="badge badge-{{ e.severity }} badge-sm">{{ e.severity|title }}</span>
+                    <span class="text-truncate">{{ e.description }}</span>
+                    <span class="text-muted-sm">{{ e.created_at.strftime('%b %d') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-shield-check"></i><p>No events.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-arrow-repeat"></i> Replacement Requests</h3></div>
+            {% if replacements %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead><tr><th>User</th><th>Old Card</th><th>New Card</th><th>Status</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for r in replacements %}
+                        <tr>
+                            <td>{{ r.user.name }}</td>
+                            <td>{% if r.old_card %}{{ r.old_card.card_number[:3] }}••••{{ r.old_card.card_number[-4:] }}{% else %}—{% endif %}</td>
+                            <td>{% if r.new_card %}{{ r.new_card.card_number[:3] }}••••{{ r.new_card.card_number[-4:] }}{% else %}—{% endif %}</td>
+                            <td><span class="badge badge-{{ 'success' if r.status == 'completed' else 'warning' }} badge-sm">{{ r.status|title }}</span></td>
+                            <td class="text-muted-sm">{{ r.created_at.strftime('%b %d') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-arrow-repeat"></i><p>No replacement requests.</p></div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-receipt"></i> Recent Transactions</h3></div>
+            {% if txns %}
+            <div class="txn-list">
+                {% for t in txns[:8] %}
+                <div class="txn-item">
+                    <div class="txn-icon {{ 'txn-credit' if t.is_credit else 'txn-debit' }}"><i class="bi bi-arrow-left-right"></i></div>
+                    <div class="txn-details"><div class="txn-desc">{{ t.user.name }} — {{ t.description }}</div><div class="txn-time">{{ t.created_at.strftime('%b %d, %I:%M %p') }}</div></div>
+                    <div class="txn-amount {{ 'text-credit' if t.is_credit else 'text-debit' }}">{{ '+' if t.is_credit else '-' }}{{ t.formatted_amount }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-receipt"></i><p>No transactions.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+const days = {{ days|tojson }};
+const counts = {{ counts|tojson }};
+const typeCounts = {{ type_counts|tojson }};
+
+new Chart(document.getElementById('txnChart'), {
+    type: 'bar',
+    data: { labels: days, datasets: [{ label: 'Transactions', data: counts, backgroundColor: '#3b82f6', borderRadius: 8 }] },
+    options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+});
+
+const typeLabels = Object.keys(typeCounts).map(k => k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
+const typeData = Object.values(typeCounts);
+new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: { labels: typeLabels, datasets: [{ data: typeData, backgroundColor: ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#14b8a6'] }] },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

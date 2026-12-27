@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Replacement Card{% endblock %}
+{% block page_title %}Request Replacement Card{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card-panel">
+            <div class="replace-icon"><i class="bi bi-arrow-repeat"></i></div>
+            <h2 class="text-center">Get a Replacement Card</h2>
+            <p class="text-center text-muted-secondary">Your blocked card <strong>{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }}</strong> will be replaced with a new active card.</p>
+
+            <div class="replace-steps">
+                <div class="replace-step done"><i class="bi bi-check-circle-fill"></i> Card reported lost</div>
+                <div class="replace-step done"><i class="bi bi-check-circle-fill"></i> PIN verified</div>
+                <div class="replace-step done"><i class="bi bi-check-circle-fill"></i> Card blocked</div>
+                <div class="replace-step active"><i class="bi bi-arrow-repeat"></i> Issue replacement</div>
+                <div class="replace-step"><i class="bi bi-circle"></i> Transfer wallet balance</div>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.replacement_card', card_id=card.id) }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group mt-4">
+                    <label class="form-label">New Cardholder Name</label>
+                    <div class="input-icon"><i class="bi bi-person"></i><input type="text" name="holder_name" value="{{ card.holder_name }}" required></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Card Color</label>
+                    <div class="color-picker">
+                        <label><input type="radio" name="color" value="blue"><span class="color-swatch card-blue"></span></label>
+                        <label><input type="radio" name="color" value="green" checked><span class="color-swatch card-green"></span></label>
+                        <label><input type="radio" name="color" value="purple"><span class="color-swatch card-purple"></span></label>
+                        <label><input type="radio" name="color" value="red"><span class="color-swatch card-red"></span></label>
+                        <label><input type="radio" name="color" value="teal"><span class="color-swatch card-teal"></span></label>
+                    </div>
+                </div>
+                <p class="modal-note mt-2"><i class="bi bi-info-circle"></i> A new card number will be generated. After creation, you can transfer your wallet balance to it.</p>
+                <button type="submit" class="btn-primary-sm w-100 mt-3"><i class="bi bi-plus-circle"></i> Create Replacement Card</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

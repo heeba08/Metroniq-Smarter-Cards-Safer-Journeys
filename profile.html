@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Profile & PIN{% endblock %}
+{% block page_title %}Profile & Security{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="profile-header">
+                <div class="profile-avatar-lg">{{ user.name[0]|upper }}</div>
+                <h3>{{ user.name }}</h3>
+                <p>{{ user.email }}</p>
+                <span class="badge badge-{{ 'danger' if user.is_admin else 'info' }}">{{ user.role|title }}</span>
+            </div>
+            <div class="info-grid mt-4">
+                <div class="info-item"><span>Phone</span><strong>{{ user.phone or 'Not set' }}</strong></div>
+                <div class="info-item"><span>Member Since</span><strong>{{ user.created_at.strftime('%B %d, %Y') }}</strong></div>
+                <div class="info-item"><span>PIN Status</span><strong>{% if user.has_pin() %}<span class="badge badge-success">Set</span>{% else %}<span class="badge badge-warning">Not Set</span>{% endif %}</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-key"></i> Change Security PIN</h3></div>
+            <p class="text-muted-secondary">Your 4-digit PIN is required to block reported-lost cards and confirm wallet transfers from active or blocked cards.</p>
+            <form method="POST" action="{{ url_for('auth.change_pin') }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group mb-3">
+                    <label class="form-label">Current PIN</label>
+                    <div class="input-icon"><i class="bi bi-lock"></i><input type="password" name="current_pin" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></div>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">New PIN</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input type="password" name="new_pin" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></div>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Confirm New PIN</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input type="password" name="confirm_pin" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></div>
+                </div>
+                <button type="submit" class="btn-primary-sm"><i class="bi bi-shield-lock"></i> Update PIN</button>
+            </form>
+        </div>
+
+        <div class="card-panel mt-4">
+            <div class="card-panel-header"><h3><i class="bi bi-clock-history"></i> Recent Security Events</h3></div>
+            {% if events %}
+            <div class="security-mini-list">
+                {% for e in events %}
+                <div class="security-mini-item">
+                    <span class="badge badge-{{ e.severity }} badge-sm">{{ e.severity|title }}</span>
+                    <span>{{ e.description }}</span>
+                    <span class="text-muted-sm">{{ e.created_at.strftime('%b %d, %I:%M %p') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-shield-check"></i><p>No recent events.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "partials/recharge_modal.html" import render_recharge_modal with context %}
+{% block title %}Card Details{% endblock %}
+{% block page_title %}Card Details{% endblock %}
+
+{% block content %}
+<a href="{{ url_for('main.cards') }}" class="back-link"><i class="bi bi-arrow-left"></i> Back to Cards</a>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-5">
+        <div class="card-visual card-{{ card.color }} card-large">
+            <div class="card-vis-top">
+                <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                <div class="card-vis-brand"><i class="bi bi-shield-fill-check"></i></div>
+            </div>
+            <div class="card-vis-label">METRO CARD</div>
+            <div class="card-vis-number-lg">{{ card.card_number[:3] }} {{ card.card_number[3:7] }} {{ card.card_number[7:11] }} {{ card.card_number[11:] }}</div>
+            <div class="card-vis-footer">
+                <div><div class="card-vis-cap">CARDHOLDER</div><div class="card-vis-name">{{ card.holder_name|upper }}</div></div>
+                <div><div class="card-vis-cap">BALANCE</div><div class="card-vis-bal">₹{{ "%.2f"|format(card.balance) }}</div></div>
+            </div>
+            {% if card.is_blocked %}<div class="card-vis-status status-blocked">BLOCKED</div>
+            {% elif card.is_lost %}<div class="card-vis-status status-lost">LOST</div>
+            {% elif card.is_active %}<div class="card-vis-status status-active">ACTIVE</div>
+            {% else %}<div class="card-vis-status status-blocked">{{ card.status|upper }}</div>{% endif %}
+        </div>
+
+        <div class="card-panel mt-3">
+            <div class="card-panel-header"><h3>Quick Actions</h3></div>
+            {% if card.is_active %}
+            <div class="d-grid gap-2">
+                <button class="btn-primary-sm" data-bs-toggle="modal" data-bs-target="#rechargeModal"><i class="bi bi-plus-circle"></i> Recharge / Add Balance</button>
+                <a href="{{ url_for('main.transfer_to_wallet', card_id=card.id) }}" class="btn-ghost-sm text-center"><i class="bi bi-wallet2"></i> Transfer to Wallet</a>
+                <a href="{{ url_for('main.journey') }}" class="btn-ghost-sm text-center"><i class="bi bi-train-front"></i> Take a Journey</a>
+                <form method="POST" action="{{ url_for('main.report_lost', card_id=card.id) }}" onsubmit="return confirmModal('Report this card as lost? You will need to verify your PIN to block it.')">
+                    {% include "partials/csrf_field.html" %}
+                    <button type="submit" class="btn-danger-sm w-100"><i class="bi bi-exclamation-triangle"></i> Report Card Lost</button>
+                </form>
+            </div>
+            {% elif card.is_lost %}
+            <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> This card is reported as lost. Verify your PIN to block it.</div>
+            <a href="{{ url_for('main.verify_pin', card_id=card.id) }}" class="btn-primary-sm w-100 text-center"><i class="bi bi-key"></i> Verify PIN & Block</a>
+            {% elif card.is_blocked %}
+            <div class="alert alert-danger"><i class="bi bi-slash-circle"></i> This card is blocked and cannot be used for travel or recharged. Its remaining balance can still be transferred to your wallet.</div>
+            <div class="d-grid gap-2">
+                {% if card.balance > 0 %}
+                <a href="{{ url_for('main.transfer_to_wallet', card_id=card.id) }}" class="btn-ghost-sm text-center"><i class="bi bi-wallet2"></i> Transfer Remaining Balance to Wallet</a>
+                {% else %}
+                <p class="text-muted-secondary">No remaining balance is available to transfer.</p>
+                {% endif %}
+                <a href="{{ url_for('main.replacement_card', card_id=card.id) }}" class="btn-primary-sm w-100 text-center"><i class="bi bi-plus-circle"></i> Request Replacement Card</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header">
+                <h3><i class="bi bi-info-circle"></i> Card Information</h3>
+            </div>
+            <div class="info-grid">
+                <div class="info-item"><span>Card Number</span><strong>{{ card.card_number }}</strong></div>
+                <div class="info-item"><span>Cardholder</span><strong>{{ card.holder_name }}</strong></div>
+                <div class="info-item"><span>Status</span>
+                    <strong>
+                        {% if card.is_active %}<span class="badge badge-success">Active</span>
+                        {% elif card.is_lost %}<span class="badge badge-warning">Lost</span>
+                        {% elif card.is_blocked %}<span class="badge badge-danger">Blocked</span>
+                        {% else %}<span class="badge badge-warning">{{ card.status|title }}</span>{% endif %}
+                    </strong>
+                </div>
+                <div class="info-item"><span>Balance</span><strong>₹{{ "%.2f"|format(card.balance) }}</strong></div>
+                <div class="info-item"><span>Issued On</span><strong>{{ card.created_at.strftime('%b %d, %Y') }}</strong></div>
+                {% if card.blocked_at %}<div class="info-item"><span>Blocked On</span><strong>{{ card.blocked_at.strftime('%b %d, %Y') }}</strong></div>{% endif %}
+            </div>
+        </div>
+
+        <div class="card-panel mt-4">
+            <div class="card-panel-header"><h3><i class="bi bi-receipt"></i> Card Transactions</h3></div>
+            {% if txns %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead><tr><th>Type</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for t in txns %}
+                        <tr>
+                            <td><span class="badge badge-{{ 'success' if t.is_credit else 'danger' }} badge-sm">{{ t.type|replace('_',' ')|title }}</span></td>
+                            <td>{{ t.description }}</td>
+                            <td class="{{ 'text-credit' if t.is_credit else 'text-debit' }}">{{ '+' if t.is_credit else '-' }}{{ t.formatted_amount }}</td>
+                            <td class="text-muted-sm">{{ t.created_at.strftime('%b %d, %I:%M %p') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-receipt"></i><p>No transactions for this card yet.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{{ render_recharge_modal(card, "rechargeModal", "rechargeAmount", recharge_key) }}
+{% endblock %}

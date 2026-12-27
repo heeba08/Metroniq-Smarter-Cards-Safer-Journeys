@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Transactions</h1>
+        <p class="page-sub">Complete history of all your metro card and wallet activity.</p>
+    </div>
+</div>
+
+{% if txns %}
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr><th>Type</th><th>Description</th><th>Card</th><th>Amount</th><th>Status</th><th>Date & Time</th></tr>
+            </thead>
+            <tbody>
+                {% for t in txns %}
+                <tr>
+                    <td>
+                        <span class="txn-type-badge txn-type-{{ t.type }}">
+                            {% if t.type == 'recharge' %}<i class="bi bi-plus-circle"></i>
+                            {% elif t.type == 'journey' %}<i class="bi bi-train-front"></i>
+                            {% elif t.type == 'transfer_to_wallet' %}<i class="bi bi-wallet2"></i>
+                            {% elif t.type == 'transfer_to_card' %}<i class="bi bi-credit-card"></i>
+                            {% elif t.type == 'card_issued' %}<i class="bi bi-credit-card-2-front"></i>
+                            {% else %}<i class="bi bi-arrow-left-right"></i>{% endif %}
+                            {{ t.type|replace('_',' ')|title }}
+                        </span>
+                    </td>
+                    <td>{{ t.description }}</td>
+                    <td class="text-muted-sm">{% if t.card %}{{ t.card.card_number[:3] }}••••{{ t.card.card_number[-4:] }}{% else %}—{% endif %}</td>
+                    <td class="{{ 'text-credit' if t.is_credit else 'text-debit' }} fw-semibold">{{ '+' if t.is_credit else '-' }}{{ t.formatted_amount }}</td>
+                    <td><span class="badge badge-success badge-sm">{{ t.status|title }}</span></td>
+                    <td class="text-muted-sm">{{ t.created_at.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% elif not payments %}
+<div class="empty-state card-panel">
+    <i class="bi bi-receipt"></i>
+    <h3>No transactions yet</h3>
+    <p>Your transactions will appear here once you recharge or take a journey.</p>
+</div>
+{% endif %}
+
+{% if payments %}
+<div class="card-panel mt-4">
+    <div class="card-panel-header">
+        <h3><i class="bi bi-shield-check"></i> Demo UPI Payment Attempts</h3>
+        <span class="badge badge-warning">SIMULATION ONLY</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead>
+                <tr><th>Transaction ID</th><th>Payment method</th><th>Card</th><th>Amount</th><th>Status</th><th>Date & Time</th></tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.transaction_id }}</td>
+                    <td>{{ payment.selected_upi_app_label }}</td>
+                    <td class="text-muted-sm">
+                        {% if payment.card %}{{ payment.card.card_number[:3] }}••••{{ payment.card.card_number[-4:] }}{% else %}—{% endif %}
+                    </td>
+                    <td class="fw-semibold">₹{{ "%.2f"|format(payment.amount) }}</td>
+                    <td>
+                        <span class="badge badge-{{ 'success' if payment.status == 'paid' else 'danger' if payment.status == 'failed' else 'warning' }} badge-sm">
+                            {{ payment.status|title }}
+                        </span>
+                    </td>
+                    <td class="text-muted-sm">{{ payment.created_at.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

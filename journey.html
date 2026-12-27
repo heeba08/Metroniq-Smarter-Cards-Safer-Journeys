@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Take a Journey{% endblock %}
+{% block page_title %}Simulated Metro Journey{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Take a Journey</h1>
+        <p class="page-sub">Simulate a metro ride. Fare is deducted from your active card.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-train-front"></i> Plan Your Trip</h3></div>
+            {% if cards %}
+            <form method="POST" action="{{ url_for('main.journey') }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group mb-3">
+                    <label class="form-label">Select Card</label>
+                    <select name="card_id" class="form-select-custom" required>
+                        {% for card in cards %}
+                        <option value="{{ card.id }}">{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }} — ₹{{ "%.2f"|format(card.balance) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">From Station</label>
+                        <select name="from_station" id="fromStation" class="form-select-custom journey-station" required>
+                            <option value="">Select origin...</option>
+                            {% for station in stations %}
+                            <option value="{{ station }}" data-order="{{ station_order[station] }}">{{ station }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">To Station</label>
+                        <select name="to_station" id="toStation" class="form-select-custom journey-station" required>
+                            <option value="">Select destination...</option>
+                            {% for station in stations %}
+                            <option value="{{ station }}" data-order="{{ station_order[station] }}">{{ station }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="journey-summary mt-3" id="journeySummary" data-minimum-fare="{{ minimum_fare }}" aria-live="polite">
+                    <strong>Journey summary</strong>
+                    <p class="mb-1">From: <span id="journeySummaryFrom">Not selected</span></p>
+                    <p class="mb-1">To: <span id="journeySummaryTo">Not selected</span></p>
+                    <p class="mb-0">Estimated simulated fare: <span id="journeySummaryFare">—</span></p>
+                </div>
+                <p class="modal-note mt-3"><i class="bi bi-info-circle"></i> This simulated fare uses the difference in catalog station order with a ₹{{ minimum_fare }} minimum. It does not calculate an official fare or route. No real travel occurs.</p>
+                <button type="submit" class="btn-primary-sm mt-3"><i class="bi bi-ticket-perforated"></i> Start Journey</button>
+            </form>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-credit-card-2-front"></i>
+                <h4>No active cards</h4>
+                <p>Add and recharge a metro card to take a journey.</p>
+                <a href="{{ url_for('main.cards') }}" class="btn-primary-sm"><i class="bi bi-plus-circle"></i> Add a Card</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-geo-alt"></i> Metro Stations</h3></div>
+            <div class="station-list">
+                {% for line, stations in station_lines %}
+                <h4 class="station-line-heading">{{ line }}</h4>
+                {% for station in stations %}
+                <div class="station-item"><i class="bi bi-circle-fill"></i><span>{{ station }}</span></div>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

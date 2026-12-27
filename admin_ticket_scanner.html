@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Ticket Scanner{% endblock %}
+{% block page_title %}Ticket Scanner{% endblock %}
+{% block extra_head %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Ticket Scanner</h1>
+        <p class="page-sub">Scan or enter a passenger QR ticket. Only administrator accounts can validate tickets.</p>
+    </div>
+</div>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div id="ticketScanner" class="ticket-scanner" aria-label="QR ticket camera scanner"></div>
+            <div class="ticket-scanner-controls">
+                <button type="button" class="btn-primary-sm" id="startTicketScanner"><i class="bi bi-camera"></i> Start camera</button>
+                <button type="button" class="btn-ghost-sm" id="stopTicketScanner" disabled><i class="bi bi-camera-video-off"></i> Stop camera</button>
+            </div>
+            <div class="ticket-manual-entry">
+                <label for="ticketQrPayload" class="form-label">Or paste QR ticket text</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="ticketQrPayload" autocomplete="off" placeholder="METRONIQ|...">
+                    <button class="btn-primary-sm" type="button" id="validateTicketButton">Validate</button>
+                </div>
+            </div>
+            <div class="ticket-validation-result mt-3" id="ticketValidationResult" role="status" aria-live="polite"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.metroniqTicketValidationUrl = {{ url_for('admin.validate_ticket')|tojson }};
+</script>
+{% endblock %}

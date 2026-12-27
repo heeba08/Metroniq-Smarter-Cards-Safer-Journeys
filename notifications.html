@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Notifications</h1>
+        <p class="page-sub">Security alerts and account updates.</p>
+    </div>
+    {% if notifs %}
+    <button class="btn-ghost-sm" id="markAllRead"><i class="bi bi-check2-all"></i> Mark all read</button>
+    {% endif %}
+</div>
+
+{% if notifs %}
+<div class="notif-full-list">
+    {% for n in notifs %}
+    <div class="notif-full-item {{ 'unread' if not n.is_read }} notif-{{ n.type }}" data-id="{{ n.id }}">
+        <div class="notif-full-icon notif-icon-{{ n.type }}">
+            {% if n.type == 'success' %}<i class="bi bi-check-circle-fill"></i>
+            {% elif n.type == 'warning' %}<i class="bi bi-exclamation-triangle-fill"></i>
+            {% elif n.type == 'danger' %}<i class="bi bi-x-octagon-fill"></i>
+            {% else %}<i class="bi bi-info-circle-fill"></i>{% endif %}
+        </div>
+        <div class="notif-full-content">
+            <div class="notif-full-title">{{ n.title }} {% if not n.is_read %}<span class="unread-dot"></span>{% endif %}</div>
+            <div class="notif-full-msg">{{ n.message }}</div>
+            <div class="notif-full-time">{{ n.created_at.strftime('%B %d, %Y at %I:%M %p') }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card-panel">
+    <i class="bi bi-bell-slash"></i>
+    <h3>No notifications</h3>
+    <p>You're all caught up. Notifications will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

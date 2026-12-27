@@ -1,0 +1,15 @@
+<!-- Topbar -->
+<header class="topbar">
+    <button class="btn-toggle-sidebar" id="sidebarToggle"><i class="bi bi-list"></i></button>
+    <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+    <div class="topbar-actions">
+        {% include "partials/preferences_controls.html" %}
+        {% if user and not user.is_admin %}
+        <a href="{{ url_for('main.notifications') }}" class="topbar-icon-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="topbar-dot" id="topbarNotifDot" style="display:none;"></span>
+        </a>
+        {% endif %}
+        <div class="topbar-avatar" title="{{ user.name if user else '' }}">{{ user.name[0]|upper if user else 'U' }}</div>
+    </div>
+</header>

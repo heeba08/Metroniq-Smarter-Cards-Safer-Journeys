@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Transfer to Card{% endblock %}
+{% block page_title %}Transfer Wallet to Card{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card-panel">
+            <div class="transfer-flow">
+                <div class="transfer-card-mini card-visual card-green">
+                    <div class="card-vis-label">DIGITAL WALLET</div>
+                    <div class="card-vis-number-sm">SECURE ••••</div>
+                    <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(wallet.balance) }}</span></div>
+                </div>
+
+                <div class="transfer-arrow"><i class="bi bi-arrow-right-circle-fill"></i></div>
+
+                <div class="transfer-card-mini card-visual card-{{ card.color }}">
+                    <div class="card-vis-label">NEW CARD</div>
+                    <div class="card-vis-number-sm">{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }}</div>
+                    <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(card.balance) }}</span></div>
+                </div>
+            </div>
+
+            <h3 class="text-center mt-4">Load Your New Card</h3>
+            <p class="text-center text-muted-secondary">Transfer funds from your wallet to your replacement card to start traveling again.</p>
+
+            {% if wallet.balance > 0 %}
+            <form method="POST" action="{{ url_for('main.transfer_to_card', card_id=card.id) }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group mt-3">
+                    <label class="form-label">Amount to Transfer (₹)</label>
+                    <div class="input-icon"><i class="bi bi-currency-rupee"></i><input type="number" name="amount" min="1" max="{{ wallet.balance }}" step="0.01" value="{{ wallet.balance }}" required></div>
+                </div>
+                <div class="quick-amounts">
+                    <button type="button" onclick="document.querySelector('[name=amount]').value={{ wallet.balance }}">All (₹{{ "%.2f"|format(wallet.balance) }})</button>
+                    <button type="button" onclick="document.querySelector('[name=amount]').value=100">₹100</button>
+                    <button type="button" onclick="document.querySelector('[name=amount]').value=200">₹200</button>
+                    <button type="button" onclick="document.querySelector('[name=amount]').value=500">₹500</button>
+                </div>
+                <button type="submit" class="btn-primary-sm w-100 mt-3"><i class="bi bi-credit-card"></i> Transfer to Card</button>
+            </form>
+            {% else %}
+            <div class="alert alert-info text-center mt-3">Your wallet balance is zero. Recharge your wallet or card to continue.</div>
+            <a href="{{ url_for('main.dashboard') }}" class="btn-ghost-sm w-100 text-center">Back to Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

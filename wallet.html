@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Digital Wallet{% endblock %}
+{% block page_title %}Digital Wallet{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Digital Wallet</h1>
+        <p class="page-sub">View your balance and wallet transfers. All activity is simulated.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-wallet2"></i> Current Balance</h3></div>
+            <div class="wallet-mini card-visual card-green">
+                <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                <div class="card-vis-label">DIGITAL WALLET</div>
+                <div class="card-vis-number">SECURE ••••</div>
+                <div class="card-vis-footer"><span>BALANCE</span><span>₹{{ "%.2f"|format(wallet.balance if wallet else 0) }}</span></div>
+            </div>
+            <a href="{{ url_for('main.cards') }}" class="btn-ghost-sm w-100 text-center mt-3">Manage Metro Cards</a>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-receipt"></i> Wallet History</h3></div>
+            {% if txns %}
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead><tr><th>Activity</th><th>Description</th><th>Amount</th><th>Status</th><th>Date & Time</th></tr></thead>
+                    <tbody>
+                        {% for t in txns %}
+                        {% set received = t.type == 'transfer_to_wallet' %}
+                        <tr>
+                            <td>{{ 'Received from card' if received else 'Sent to card' }}</td>
+                            <td>{{ t.description }}</td>
+                            <td class="{{ 'text-credit' if received else 'text-debit' }} fw-semibold">{{ '+' if received else '-' }}{{ t.formatted_amount }}</td>
+                            <td><span class="badge badge-success badge-sm">{{ t.status|title }}</span></td>
+                            <td class="text-muted-sm">{{ t.created_at.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-receipt"></i><p>No wallet activity yet. Transfers received from your active or blocked metro cards will appear here.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

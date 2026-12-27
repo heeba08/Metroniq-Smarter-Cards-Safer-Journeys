@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Change Security PIN{% endblock %}
+{% block page_title %}Change Security PIN{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Change Security PIN</h1>
+        <p class="page-sub">Update the PIN used to authorize lost-card protection.</p>
+    </div>
+    <a href="{{ url_for('main.profile') }}" class="btn-ghost-sm"><i class="bi bi-arrow-left"></i> Profile</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card-panel">
+            <form method="POST" action="{{ url_for('auth.change_pin') }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group">
+                    <label class="form-label" for="currentPin">Current PIN</label>
+                    <div class="input-icon"><i class="bi bi-lock"></i><input id="currentPin" type="password" name="current_pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="current-password" required></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="newPin">New PIN</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input id="newPin" type="password" name="new_pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="confirmPin">Confirm new PIN</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input id="confirmPin" type="password" name="confirm_pin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="new-password" required></div>
+                </div>
+                <button type="submit" class="btn-primary-sm"><i class="bi bi-shield-lock"></i> Update PIN</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

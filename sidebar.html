@@ -1,0 +1,51 @@
+<!-- Sidebar -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="brand-logo">
+            <i class="bi bi-shield-fill-check"></i>
+        </div>
+        <div class="brand-text">
+            <span class="brand-name">Metroniq</span>
+            <span class="brand-sub">Smarter Metro Cards, Safer Journeys</span>
+        </div>
+    </div>
+
+    <div class="sidebar-user">
+        <div class="avatar">{{ user.name[0]|upper if user else 'U' }}</div>
+        <div class="sidebar-user-info">
+            <div class="sidebar-user-name">{{ user.name if user else 'User' }}</div>
+            <div class="sidebar-user-email">{{ user.email if user else '' }}</div>
+        </div>
+    </div>
+
+    <ul class="sidebar-nav">
+        {% if user and user.is_admin %}
+        <li><a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a></li>
+        <li><a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.endpoint == 'admin.users' }}"><i class="bi bi-people"></i><span>Users</span></a></li>
+        <li><a href="{{ url_for('admin.all_cards') }}" class="{{ 'active' if request.endpoint == 'admin.all_cards' }}"><i class="bi bi-credit-card-2-front"></i><span>All Cards</span></a></li>
+        <li><a href="{{ url_for('admin.all_transactions') }}" class="{{ 'active' if request.endpoint == 'admin.all_transactions' }}"><i class="bi bi-receipt"></i><span>Transactions</span></a></li>
+        <li><a href="{{ url_for('admin.ticket_scanner') }}" class="{{ 'active' if request.endpoint in ['admin.ticket_scanner', 'admin.validate_ticket'] }}"><i class="bi bi-qr-code-scan"></i><span>Ticket Scanner</span></a></li>
+        <li><a href="{{ url_for('admin.all_security') }}" class="{{ 'active' if request.endpoint == 'admin.all_security' }}"><i class="bi bi-shield-exclamation"></i><span>Security Log</span></a></li>
+        {% else %}
+        <li><a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' }}"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a></li>
+        <li><a href="{{ url_for('main.cards') }}" class="{{ 'active' if request.endpoint in ['main.cards','main.card_detail','main.add_card'] }}"><i class="bi bi-credit-card-2-front"></i><span>My Cards</span></a></li>
+        <li><a href="{{ url_for('main.wallet') }}" class="{{ 'active' if request.endpoint == 'main.wallet' }}"><i class="bi bi-wallet2"></i><span>Digital Wallet</span></a></li>
+        <li><a href="{{ url_for('main.journey') }}" class="{{ 'active' if request.endpoint == 'main.journey' }}"><i class="bi bi-train-front"></i><span>Take a Journey</span></a></li>
+        <li><a href="{{ url_for('main.tickets') }}" class="{{ 'active' if request.endpoint == 'main.tickets' }}"><i class="bi bi-qr-code"></i><span>QR Tickets</span></a></li>
+        <li><a href="{{ url_for('main.transactions') }}" class="{{ 'active' if request.endpoint == 'main.transactions' }}"><i class="bi bi-receipt"></i><span>Transactions</span></a></li>
+        <li><a href="{{ url_for('main.notifications') }}" class="{{ 'active' if request.endpoint == 'main.notifications' }}"><i class="bi bi-bell"></i><span>Notifications</span>
+            {% if notif_count is defined and notif_count > 0 %}<span class="nav-badge">{{ notif_count }}</span>{% endif %}
+        </a></li>
+        <li><a href="{{ url_for('main.security_log') }}" class="{{ 'active' if request.endpoint == 'main.security_log' }}"><i class="bi bi-shield-exclamation"></i><span>Security Log</span></a></li>
+        <li><a href="{{ url_for('main.profile') }}" class="{{ 'active' if request.endpoint == 'main.profile' }}"><i class="bi bi-person-circle"></i><span>Profile & PIN</span></a></li>
+        {% endif %}
+    </ul>
+
+    <div class="sidebar-footer">
+        <form method="POST" action="{{ url_for('auth.logout') }}">
+            {% include "partials/csrf_field.html" %}
+            <button type="submit" class="logout-btn"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+        </form>
+    </div>
+</nav>
+<div class="sidebar-overlay" id="sidebarOverlay"></div>

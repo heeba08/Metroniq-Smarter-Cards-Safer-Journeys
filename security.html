@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Security Log{% endblock %}
+{% block page_title %}Security Event Log{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Security Log</h1>
+        <p class="page-sub">Every security-relevant event on your account.</p>
+    </div>
+</div>
+
+{% if events %}
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead><tr><th>Event</th><th>Description</th><th>Severity</th><th>Date & Time</th></tr></thead>
+            <tbody>
+                {% for e in events %}
+                <tr>
+                    <td><span class="event-code">{{ e.event_type|replace('_',' ')|title }}</span></td>
+                    <td>{{ e.description }}</td>
+                    <td>
+                        {% if e.severity == 'danger' %}<span class="badge badge-danger badge-sm">Critical</span>
+                        {% elif e.severity == 'warning' %}<span class="badge badge-warning badge-sm">Warning</span>
+                        {% else %}<span class="badge badge-info badge-sm">Info</span>{% endif %}
+                    </td>
+                    <td class="text-muted-sm">{{ e.created_at.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="empty-state card-panel">
+    <i class="bi bi-shield-check"></i>
+    <h3>No security events</h3>
+    <p>Security events will be logged here as you use your account.</p>
+</div>
+{% endif %}
+{% endblock %}

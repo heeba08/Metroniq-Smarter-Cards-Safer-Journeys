@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin — Users{% endblock %}
+{% block page_title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="page-header-row"><div><h1 class="page-h1">Users</h1><p class="page-sub">All registered users in the system.</p></div></div>
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Cards</th><th>Joined</th></tr></thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>#{{ u.id }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.phone or '—' }}</td>
+                    <td>{{ u.cards|length }}</td>
+                    <td class="text-muted-sm">{{ u.created_at.strftime('%b %d, %Y') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

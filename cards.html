@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% from "partials/recharge_modal.html" import render_recharge_modal with context %}
+{% block title %}My Cards{% endblock %}
+{% block page_title %}My Metro Cards{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">Metro Cards</h1>
+        <p class="page-sub">Manage your cards, check balances, and report lost cards.</p>
+    </div>
+    <button class="btn-primary-sm" data-bs-toggle="modal" data-bs-target="#addCardModal"><i class="bi bi-plus-circle"></i> Add New Card</button>
+</div>
+
+{% if cards %}
+<div class="row g-4">
+    {% for card in cards %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card-visual card-{{ card.color }} card-large">
+            <div class="card-vis-top">
+                <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                <div class="card-vis-brand"><i class="bi bi-shield-fill-check"></i></div>
+            </div>
+            <div class="card-vis-label">METRO CARD</div>
+            <div class="card-vis-number-lg">{{ card.card_number[:3] }} {{ card.card_number[3:7] }} {{ card.card_number[7:11] }} {{ card.card_number[11:] }}</div>
+            <div class="card-vis-footer">
+                <div><div class="card-vis-cap">CARDHOLDER</div><div class="card-vis-name">{{ card.holder_name|upper }}</div></div>
+                <div><div class="card-vis-cap">BALANCE</div><div class="card-vis-bal">₹{{ "%.2f"|format(card.balance) }}</div></div>
+            </div>
+            {% if card.is_blocked %}<div class="card-vis-status status-blocked">BLOCKED</div>
+            {% elif card.is_lost %}<div class="card-vis-status status-lost">LOST</div>
+            {% elif card.is_active %}<div class="card-vis-status status-active">ACTIVE</div>
+            {% else %}<div class="card-vis-status status-blocked">{{ card.status|upper }}</div>{% endif %}
+        </div>
+
+        <div class="card-action-bar">
+            <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-action"><i class="bi bi-eye"></i> View</a>
+            {% if card.is_active %}
+            <button type="button" class="btn-action btn-action-primary" data-bs-toggle="modal" data-bs-target="#rechargeModal{{ card.id }}"><i class="bi bi-plus-circle"></i> Recharge / Add Balance</button>
+            <form method="POST" action="{{ url_for('main.report_lost', card_id=card.id) }}" class="d-inline" onsubmit="return confirmModal('Report this card as lost? You will need to verify your PIN to block it.')">
+                {% include "partials/csrf_field.html" %}
+                <button type="submit" class="btn-action btn-action-danger"><i class="bi bi-exclamation-triangle"></i> Report Lost</button>
+            </form>
+            {% endif %}
+            {% if card.is_blocked %}
+            {% if card.balance > 0 %}
+            <a href="{{ url_for('main.transfer_to_wallet', card_id=card.id) }}"
+               class="btn-action btn-action-primary"
+               data-confirm-wallet-transfer
+               data-transfer-balance="{{ '%.2f'|format(card.balance) }}">
+                <i class="bi bi-wallet2"></i> Transfer Balance to Wallet
+            </a>
+            {% elif card.id in transferred_card_ids %}
+            <span class="text-muted-sm" role="status">Remaining balance already transferred to your wallet.</span>
+            {% else %}
+            <span class="text-muted-sm" role="status">No balance available to transfer.</span>
+            {% endif %}
+            <a href="{{ url_for('main.replacement_card', card_id=card.id) }}" class="btn-action btn-action-primary"><i class="bi bi-plus-circle"></i> Replace</a>
+            {% endif %}
+        </div>
+        {% if card.is_active %}
+        {{ render_recharge_modal(card, "rechargeModal" ~ card.id, "rechargeAmount" ~ card.id, recharge_keys[card.id]) }}
+        {% endif %}
+
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card-panel">
+    <i class="bi bi-credit-card-2-front"></i>
+    <h3>No metro cards yet</h3>
+    <p>Add your first metro card to start using Metroniq.</p>
+    <button class="btn-primary-sm" data-bs-toggle="modal" data-bs-target="#addCardModal"><i class="bi bi-plus-circle"></i> Add Your First Card</button>
+</div>
+{% endif %}
+
+<!-- Add Card Modal -->
+<div class="modal fade" id="addCardModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-credit-card-2-front"></i> Add New Metro Card</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('main.add_card') }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="modal-body">
+                    <div class="form-group mb-3">
+                        <label class="form-label">Cardholder Name</label>
+                        <div class="input-icon"><i class="bi bi-person"></i><input type="text" name="holder_name" placeholder="{{ user.name }}" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Card Color</label>
+                        <div class="color-picker">
+                            <label><input type="radio" name="color" value="blue" checked><span class="color-swatch card-blue"></span></label>
+                            <label><input type="radio" name="color" value="green"><span class="color-swatch card-green"></span></label>
+                            <label><input type="radio" name="color" value="purple"><span class="color-swatch card-purple"></span></label>
+                            <label><input type="radio" name="color" value="red"><span class="color-swatch card-red"></span></label>
+                            <label><input type="radio" name="color" value="teal"><span class="color-swatch card-teal"></span></label>
+                        </div>
+                    </div>
+                    <p class="modal-note"><i class="bi bi-info-circle"></i> A unique card number will be generated automatically. You can recharge after adding the card.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-ghost-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-primary-sm"><i class="bi bi-plus-circle"></i> Add Card</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

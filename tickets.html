@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}QR Metro Tickets{% endblock %}
+{% block page_title %}QR Metro Tickets{% endblock %}
+
+{% block content %}
+<div class="page-header-row">
+    <div>
+        <h1 class="page-h1">QR Metro Tickets</h1>
+        <p class="page-sub">Book a simulated metro ticket and present its QR code for one-time validation.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-ticket-perforated"></i> Book a Ticket</h3></div>
+            {% if cards %}
+            <form method="POST" action="{{ url_for('main.tickets') }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="form-group">
+                    <label class="form-label" for="ticketCard">Pay with active card</label>
+                    <select id="ticketCard" name="card_id" class="form-select-custom" required>
+                        {% for card in cards %}
+                        <option value="{{ card.id }}">{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }} — ₹{{ "%.2f"|format(card.balance) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="ticketFromStation">Source station</label>
+                    <select id="ticketFromStation" name="from_station" class="form-select-custom ticket-station" required>
+                        <option value="">Select source...</option>
+                        {% for station in stations %}
+                        <option value="{{ station }}" data-order="{{ station_order[station] }}">{{ station }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="ticketToStation">Destination station</label>
+                    <select id="ticketToStation" name="to_station" class="form-select-custom ticket-station" required>
+                        <option value="">Select destination...</option>
+                        {% for station in stations %}
+                        <option value="{{ station }}" data-order="{{ station_order[station] }}">{{ station }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="journey-summary" id="ticketFareSummary" data-minimum-fare="{{ minimum_fare }}" aria-live="polite">
+                    <strong>Ticket summary</strong>
+                    <p class="mb-1">Fare: <span id="ticketFare">—</span></p>
+                    <p class="mb-0">Valid for 2 hours after booking. Fare is deducted from the selected active card.</p>
+                </div>
+                <button type="submit" class="btn-primary-sm w-100 mt-3"><i class="bi bi-qr-code"></i> Generate QR Ticket</button>
+            </form>
+            {% else %}
+            <div class="empty-state-sm">
+                <i class="bi bi-credit-card"></i>
+                <p>Add an active metro card to book a ticket.</p>
+                <a href="{{ url_for('main.cards') }}" class="btn-primary-sm">Manage cards</a>
+            </div>
+            {% endif %}
+            <p class="modal-note mt-3"><i class="bi bi-info-circle"></i> Simulated fare follows the existing station-order fare rule (₹{{ minimum_fare }} minimum); it is not an official route fare.</p>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-panel">
+            <div class="card-panel-header"><h3><i class="bi bi-clock-history"></i> Ticket History</h3></div>
+            {% if tickets %}
+            <div class="ticket-history-list">
+                {% for row in tickets %}
+                {% set ticket = row.ticket %}
+                <article class="ticket-history-item" id="ticket-{{ ticket.ticket_code }}">
+                    <div class="ticket-history-details">
+                        <div class="ticket-id">{{ row.display_id }}</div>
+                        <div class="ticket-stations">{{ ticket.source_station }} <i class="bi bi-arrow-right"></i> {{ ticket.destination_station }}</div>
+                        <div class="ticket-meta">Fare ₹{{ "%.2f"|format(ticket.fare) }} · Booked {{ ticket.created_at.strftime('%b %d, %Y • %I:%M %p') }}</div>
+                        <div class="ticket-meta">Expires {{ ticket.expires_at.strftime('%b %d, %Y • %I:%M %p') }}</div>
+                        <span class="badge {{ 'badge-success' if ticket.status == 'VALID' else 'badge-warning' if ticket.status == 'EXPIRED' else 'badge-info' }}">{{ ticket.status }}</span>
+                    </div>
+                    {% if row.qr_data %}
+                    <button type="button" class="ticket-qr-trigger" data-bs-toggle="modal"
+                            data-bs-target="#qrCodePreviewModal"
+                            aria-label="Open QR code preview for {{ row.display_id }}">
+                        <img src="{{ row.qr_data }}" alt="QR code for {{ row.display_id }}" class="ticket-qr-image">
+                    </button>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state-sm"><i class="bi bi-ticket-perforated"></i><p>You have no tickets yet.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade qr-preview-modal" id="qrCodePreviewModal" tabindex="-1"
+     aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
+    <div class="modal-dialog modal-dialog-centered qr-preview-dialog">
+        <div class="modal-content qr-preview-content">
+            <button type="button" class="qr-preview-close" data-bs-dismiss="modal"
+                    aria-label="Close QR code preview">&times;</button>
+            <img id="qrCodePreviewImage" class="qr-preview-image" alt="Ticket QR code">
+        </div>
+    </div>
+</div>
+{% endblock %}

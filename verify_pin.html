@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Verify PIN{% endblock %}
+{% block page_title %}PIN Verification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="pin-verify-card">
+            <div class="pin-shield"><i class="bi bi-shield-lock"></i></div>
+            <h2>Verify Your Identity</h2>
+            <p class="pin-sub">Enter your 4-digit security PIN to authorize blocking card <strong>{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }}</strong>.</p>
+
+            <form method="POST" action="{{ url_for('main.verify_pin', card_id=card.id) }}" id="pinForm">
+                {% include "partials/csrf_field.html" %}
+                <div class="pin-input-row">
+                    <input type="password" name="pin" maxlength="4" pattern="[0-9]{4}" class="pin-input" id="pinInput" autocomplete="off" required autofocus>
+                </div>
+                <button type="submit" class="btn-primary-sm w-100 mt-3"><i class="bi bi-unlock"></i> Verify PIN</button>
+            </form>
+
+            <div class="pin-hint">
+                <i class="bi bi-info-circle"></i> Your PIN was set during registration. This ensures only you can block your card.
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

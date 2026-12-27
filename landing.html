@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block guest_content %}
+<!-- Landing Page -->
+<nav class="landing-nav">
+    <div class="landing-brand">
+        <i class="bi bi-shield-fill-check"></i> Metroniq
+    </div>
+    <div class="landing-nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+        <a href="#security">Security</a>
+        {% include "partials/preferences_controls.html" %}
+        <a href="{{ url_for('auth.login') }}" class="btn-ghost">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn-primary-sm">Get Started</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-bg"></div>
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6 hero-left">
+                <div class="hero-badge"><i class="bi bi-shield-lock"></i> Smart Metro Card Security</div>
+                <h1 class="hero-title">Your Metro Card.<br>Your Balance.<br><span class="text-gradient">Your Security.</span></h1>
+                <p class="hero-subtitle">Metroniq protects your metro card from loss and theft. Report, block, and recover your balance instantly — all from a secure digital dashboard.</p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('auth.register') }}" class="btn-primary-lg"><i class="bi bi-arrow-right-circle"></i> Create Your Account</a>
+                    <a href="{{ url_for('auth.login') }}" class="btn-ghost-lg">Sign In</a>
+                </div>
+                <div class="hero-stats">
+                    <div><strong>7</strong><span>Core Modules</span></div>
+                    <div><strong>4-digit</strong><span>PIN Security</span></div>
+                    <div><strong>100%</strong><span>Simulated & Safe</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-right">
+                <div class="hero-card-stack">
+                    <div class="hero-card hero-card-1 card-visual card-blue">
+                        <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                        <div class="card-vis-label">METRO CARD</div>
+                        <div class="card-vis-number">5MS 4821 9034 5612</div>
+                        <div class="card-vis-footer"><span>AARAV SHARMA</span><span>₹ 1,250.00</span></div>
+                    </div>
+                    <div class="hero-card hero-card-2 card-visual card-green">
+                        <div class="card-vis-chip"><div class="chip-line"></div><div class="chip-line"></div><div class="chip-line"></div></div>
+                        <div class="card-vis-label">DIGITAL WALLET</div>
+                        <div class="card-vis-number">WALLET •••• 7890</div>
+                        <div class="card-vis-footer"><span>SECURE</span><span>₹ 800.00</span></div>
+                    </div>
+                    <div class="hero-shield"><i class="bi bi-shield-fill-check"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="section section-features" id="features">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Features</span>
+            <h2>Everything you need to protect your metro card</h2>
+            <p>From registration to recovery, Metroniq handles every step of your card security journey.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-blue"><i class="bi bi-credit-card-2-front"></i></div>
+                    <h3>Card Management</h3>
+                    <p>Add metro cards, check balances, and view status at a glance. Beautiful virtual cards for every account.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-red"><i class="bi bi-shield-exclamation"></i></div>
+                    <h3>Lost Card Protection</h3>
+                    <p>Report your card lost in one click. Our system marks it immediately and guides you through blocking.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-amber"><i class="bi bi-key"></i></div>
+                    <h3>PIN Verification</h3>
+                    <p>A 4-digit PIN protects lost-card blocking and confirms wallet transfers from active or blocked cards.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-green"><i class="bi bi-wallet2"></i></div>
+                    <h3>Digital Wallet</h3>
+                    <p>View your wallet balance and history, and receive simulated transfers from active or blocked metro cards.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-teal"><i class="bi bi-arrow-repeat"></i></div>
+                    <h3>Replacement Cards</h3>
+                    <p>Request a new card in seconds. Move your wallet balance back and start traveling again.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon icon-purple"><i class="bi bi-graph-up"></i></div>
+                    <h3>Security Dashboard</h3>
+                    <p>Track every event — logins, PIN changes, blocks, and transfers — in a complete security log.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="section section-how" id="how">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-tag">Workflow</span>
+            <h2>Lost your card? Recover in 6 simple steps</h2>
+        </div>
+        <div class="workflow-steps">
+            <div class="workflow-step"><div class="step-num">1</div><div class="step-icon"><i class="bi bi-exclamation-triangle"></i></div><h4>Report Lost</h4><p>Mark your card as lost from the dashboard.</p></div>
+            <div class="workflow-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="workflow-step"><div class="step-num">2</div><div class="step-icon"><i class="bi bi-key"></i></div><h4>Verify PIN</h4><p>Enter your 4-digit security PIN.</p></div>
+            <div class="workflow-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="workflow-step"><div class="step-num">3</div><div class="step-icon"><i class="bi bi-slash-circle"></i></div><h4>Block Card</h4><p>Journeys and recharges are disabled; recover the remaining balance to your wallet.</p></div>
+            <div class="workflow-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="workflow-step"><div class="step-num">4</div><div class="step-icon"><i class="bi bi-wallet2"></i></div><h4>Transfer Balance</h4><p>Move funds to your digital wallet.</p></div>
+            <div class="workflow-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="workflow-step"><div class="step-num">5</div><div class="step-icon"><i class="bi bi-plus-circle"></i></div><h4>Get Replacement</h4><p>A new card is issued instantly.</p></div>
+            <div class="workflow-connector"><i class="bi bi-arrow-right"></i></div>
+            <div class="workflow-step"><div class="step-num">6</div><div class="step-icon"><i class="bi bi-check-circle"></i></div><h4>Resume Travel</h4><p>Transfer wallet balance to new card.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- Security -->
+<section class="section section-security" id="security">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <span class="section-tag">Security</span>
+                <h2 class="mb-3">Built with security at every layer</h2>
+                <p class="text-muted-secondary mb-4">Metroniq implements industry-standard practices to keep your card and balance safe.</p>
+                <div class="security-list">
+                    <div class="security-item"><i class="bi bi-check-circle-fill"></i><div><strong>Hashed Passwords</strong><p>Passwords stored using Werkzeug PBKDF2 hashing.</p></div></div>
+                    <div class="security-item"><i class="bi bi-check-circle-fill"></i><div><strong>Hashed PINs</strong><p>4-digit PINs are never stored in plain text.</p></div></div>
+                    <div class="security-item"><i class="bi bi-check-circle-fill"></i><div><strong>Session Authentication</strong><p>Secure session-based login for every user.</p></div></div>
+                    <div class="security-item"><i class="bi bi-check-circle-fill"></i><div><strong>Role-Based Access</strong><p>Separate user and admin dashboards.</p></div></div>
+                    <div class="security-item"><i class="bi bi-check-circle-fill"></i><div><strong>Balance & Status Validation</strong><p>Blocked cards cannot transact — enforced server-side.</p></div></div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="security-visual">
+                    <i class="bi bi-shield-fill-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section section-cta">
+    <div class="container">
+        <div class="cta-box">
+            <h2>Ready to secure your metro card?</h2>
+            <p>Create your free account and experience smart card security today.</p>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-lg"><i class="bi bi-arrow-right-circle"></i> Get Started Now</a>
+            <p class="cta-demo">Demo admin: admin@metrosecure.in / admin123</p>
+        </div>
+    </div>
+</section>
+
+<footer class="landing-footer">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div><i class="bi bi-shield-fill-check"></i> Metroniq — Academic Prototype</div>
+            <div>Smarter Metro Cards, Safer Journeys</div>
+        </div>
+    </div>
+</footer>
+{% endblock %}

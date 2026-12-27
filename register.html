@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block guest_content %}
+<div class="auth-page">
+    <div class="auth-panel auth-panel-wide">
+        <div class="auth-brand">
+            <i class="bi bi-shield-fill-check"></i> Metroniq
+        </div>
+        <h2>Create your account</h2>
+        <p class="auth-sub">Join Metroniq and protect your metro card today.</p>
+
+        <form method="POST" class="auth-form">
+            {% include "partials/csrf_field.html" %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name</label>
+                    <div class="input-icon"><i class="bi bi-person"></i><input type="text" name="name" value="{{ name or '' }}" placeholder="Aarav Sharma" required></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-icon"><i class="bi bi-envelope"></i><input type="email" name="email" value="{{ email or '' }}" placeholder="you@example.com" required></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Phone Number</label>
+                    <div class="input-icon"><i class="bi bi-telephone"></i><input type="text" name="phone" value="{{ phone or '' }}" placeholder="9876543210"></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Security PIN (4 digits)</label>
+                    <div class="input-icon"><i class="bi bi-key"></i><input type="password" name="pin" maxlength="4" pattern="[0-9]{4}" placeholder="••••" required></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon"><i class="bi bi-lock"></i><input type="password" name="password" placeholder="Min 6 characters" required></div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Confirm Password</label>
+                    <div class="input-icon"><i class="bi bi-lock"></i><input type="password" name="confirm_password" placeholder="Re-enter password" required></div>
+                </div>
+            </div>
+            <button type="submit" class="btn-auth mt-3"><i class="bi bi-person-plus"></i> Create Account</button>
+        </form>
+
+        <p class="auth-footer">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </div>
+</div>
+{% endblock %}

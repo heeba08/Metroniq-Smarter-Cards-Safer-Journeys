@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Block Card{% endblock %}
+{% block page_title %}Block Card{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card-panel block-card-panel">
+            <div class="block-warning-icon"><i class="bi bi-slash-circle"></i></div>
+            <h2>Block This Card?</h2>
+            <p>Card <strong>{{ card.card_number[:3] }}••••{{ card.card_number[-4:] }}</strong> will be blocked for travel and recharges. After blocking, you can transfer its remaining balance to your wallet with your PIN.</p>
+
+            <div class="block-summary">
+                <div class="block-summary-item"><span>Cardholder</span><strong>{{ card.holder_name }}</strong></div>
+                <div class="block-summary-item"><span>Remaining Balance</span><strong class="text-highlight">₹{{ "%.2f"|format(card.balance) }}</strong></div>
+                <div class="block-summary-item"><span>Status</span><strong><span class="badge badge-warning">Lost</span></strong></div>
+            </div>
+
+            <div class="block-next-steps">
+                <h4><i class="bi bi-arrow-right-circle"></i> After blocking you can:</h4>
+                <ul>
+                    <li>Keep this card disabled for journeys and new deductions</li>
+                    <li>Transfer the remaining card balance to your wallet after PIN verification</li>
+                    <li>Request a replacement card</li>
+                    <li>Move any available wallet balance to the new card</li>
+                </ul>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.block_card', card_id=card.id) }}">
+                {% include "partials/csrf_field.html" %}
+                <div class="d-flex gap-2 mt-4">
+                    <a href="{{ url_for('main.card_detail', card_id=card.id) }}" class="btn-ghost-sm flex-fill text-center">Cancel</a>
+                    <button type="submit" class="btn-danger-sm flex-fill"><i class="bi bi-slash-circle"></i> Confirm Block</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

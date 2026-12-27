@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin — Transactions{% endblock %}
+{% block page_title %}All Transactions{% endblock %}
+
+{% block content %}
+<div class="page-header-row"><div><h1 class="page-h1">All Transactions</h1><p class="page-sub">System-wide transaction log.</p></div></div>
+<div class="card-panel">
+    <div class="table-responsive">
+        <table class="table table-custom">
+            <thead><tr><th>User</th><th>Type</th><th>Description</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for t in txns %}
+                <tr>
+                    <td>{{ t.user.name }}</td>
+                    <td><span class="txn-type-badge txn-type-{{ t.type }}">{{ t.type|replace('_',' ')|title }}</span></td>
+                    <td>{{ t.description }}</td>
+                    <td class="{{ 'text-credit' if t.is_credit else 'text-debit' }}">{{ '+' if t.is_credit else '-' }}{{ t.formatted_amount }}</td>
+                    <td><span class="badge badge-success badge-sm">{{ t.status|title }}</span></td>
+                    <td class="text-muted-sm">{{ t.created_at.strftime('%b %d, %Y • %I:%M %p') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
